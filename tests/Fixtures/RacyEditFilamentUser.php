@@ -3,6 +3,7 @@
 namespace CentivaDev\FilamentGoogleWorkspaceAuth\Tests\Fixtures;
 
 use CentivaDev\FilamentGoogleWorkspaceAuth\Filament\Resources\FilamentUsers\Pages\EditFilamentUser;
+use CentivaDev\FilamentGoogleWorkspaceAuth\Support\AccountProtection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -19,6 +20,6 @@ class RacyEditFilamentUser extends EditFilamentUser
             ->where('id', static::$concurrentlyBannedId)
             ->update(['banned_at' => now(), 'is_active' => false]);
 
-        app()->forgetScopedInstances();
+        app()->forgetInstance(AccountProtection::class);
     }
 }
