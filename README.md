@@ -20,7 +20,7 @@ Google Workspace (OIDC) authentication for Filament v4/v5 using a dedicated `Fil
 ## Requirements
 
 - PHP 8.2+
-- Filament v4 or v5
+- Filament v4.11.5+ or v5.6.5+
 - Laravel 11/12/13
 - `spatie/laravel-permission` v6, v7 or v8
 
@@ -392,6 +392,30 @@ Login
 ```
 
 > Network errors when calling the UserInfo endpoint are ignored (fail open) to avoid disrupting legitimate users during transient Google outages.
+
+## Livewire file uploads
+
+Every Filament page composes Livewire's `WithFileUploads`, so any visitor who can load a page can call
+`_startUpload` and get a signed URL to Livewire's temporary upload endpoint
+([CVE-2026-48500](https://github.com/filamentphp/filament/security/advisories/GHSA-44wp-g8f4-f4v5)).
+Filament only restricts its own built-in auth pages. This package applies the same restriction
+(`RestrictsFileUploadsToSchemaComponents`) to its sign-in and pending access pages: they have no file
+upload field, so `_startUpload` and `_finishUpload` answer 403 there.
+
+That restriction only covers these two pages. Livewire's upload endpoint stays open to guests until
+your app requires authentication on it, in `config/livewire.php` (replace `filament` with your
+panel's guard):
+
+```php
+'temporary_file_upload' => [
+    // ...
+    'middleware' => ['throttle:60,1', 'auth:filament'],
+],
+```
+
+If your app has no route named `login`, also call `$middleware->redirectGuestsTo(null);` in
+`bootstrap/app.php`. Otherwise a guest request that does not expect JSON gets a 500
+(`Route [login] not defined`) instead of a 401.
 
 ## Notes
 

@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
@@ -186,6 +187,14 @@ it('renders the pending page with the support email and a logout button only', f
         ->assertSee('fi-ac fi-width-full', escape: false)
         ->assertDontSee('fi-sidebar', escape: false)
         ->assertDontSee('fi-user-menu', escape: false);
+});
+
+it('refuses temporary file uploads from a locked account', function () {
+    $this->actingAs(createGuest(), 'filament');
+
+    Livewire::test(PendingAccess::class)
+        ->call('_startUpload', 'avatar', [['name' => 'shell.php', 'size' => 128, 'type' => 'image/png']], false)
+        ->assertForbidden();
 });
 
 it('hides the support line when no support email is configured', function () {

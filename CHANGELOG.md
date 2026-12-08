@@ -2,6 +2,20 @@
 
 All notable changes to `filament-google-workspace-auth` will be documented in this file.
 
+## 2.0.1 - 2026-12-07
+
+A security release. Upgrading is drop-in for apps on Filament v4.11.5+ or v5.6.5+: no configuration
+changes are required and no public API was removed. Apps on older Filament versions can no longer
+install this release, because the fix relies on a trait added in those versions.
+
+### Security
+
+- `GoogleLogin` and `PendingAccess` use Filament's `RestrictsFileUploadsToSchemaComponents` trait, so `_startUpload` and `_finishUpload` answer 403 on these pages, which have no file upload field. Every Filament page composes Livewire's `WithFileUploads`: before, a guest on the sign-in page or a locked account on the pending access page could get a signed URL to Livewire's temporary upload endpoint and store arbitrary files in its temporary directory (CVE-2026-48500). Filament only applies the trait to its own built-in auth pages; custom pages have to opt in.
+
+### Changed
+
+- The `filament/filament` constraint goes from `^4.0 || ^5.0` to `^4.11.5 || ^5.6.5`.
+
 ## 2.0.0 - 2026-11-18
 
 A major release: the new pending access lock is on by default, including for a config file published

@@ -4,9 +4,12 @@ namespace CentivaDev\FilamentGoogleWorkspaceAuth\Filament\Pages;
 
 use Filament\Pages\Page;
 use Filament\Panel;
+use Filament\Schemas\Concerns\RestrictsFileUploadsToSchemaComponents;
 
 class PendingAccess extends Page
 {
+    use RestrictsFileUploadsToSchemaComponents;
+
     protected static ?string $slug = 'pending-access';
 
     protected static bool $shouldRegisterNavigation = false;
