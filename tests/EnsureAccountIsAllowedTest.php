@@ -124,6 +124,16 @@ it('cuts the session of a banned user on a panel page', function () {
     expectSessionCut($user);
 });
 
+it('keeps the requested page as intended after cutting the session', function () {
+    $user = grantUserManagement(createFilamentUser());
+    $user->forceFill(['is_active' => false])->save();
+
+    visitUsersIndex($this, $user)->assertRedirect(Filament::getLoginUrl());
+
+    expect(session('url.intended'))->toBe(FilamentUserResource::getUrl('index'));
+    expectSessionCut($user);
+});
+
 it('cuts the session on livewire/update once the user is deactivated', function () {
     $user = grantUserManagement(createFilamentUser());
 

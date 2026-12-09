@@ -40,6 +40,34 @@ it('redirects to login when absolute session lifetime is exceeded', function () 
     $response->assertRedirect('/login');
 });
 
+it('keeps the requested url as intended in the new session after a forced logout', function () {
+    Config::set('filament-google-workspace-auth.session_lifetime', 60);
+
+    $this->withSession([
+        'filament-google.authenticated_at' => time() - (61 * 60),
+        'unrelated.marker' => true,
+    ])->get('/_test/google-session?tab=2')->assertRedirect(Filament::getLoginUrl());
+
+    expect(session('url.intended'))->toBe(url('/_test/google-session?tab=2'))
+        ->and(session()->has('unrelated.marker'))->toBeFalse();
+});
+
+it('keeps the page, not livewire/update, as intended after a forced logout on a livewire call', function () {
+    Config::set('app.env', 'local');
+    Config::set('filament-google-workspace-auth.session_lifetime', 60);
+
+    $snapshot = markerPageSnapshot($this, createSuperAdmin());
+    $pageUrl = MarkerPage::getUrl(panel: 'admin');
+
+    session()->put('filament-google.authenticated_at', time() - (61 * 60));
+
+    $this->withHeader('Referer', $pageUrl);
+
+    callMark($this, $snapshot)->assertRedirect(Filament::getPanel('admin')->getLoginUrl());
+
+    expect(session('url.intended'))->toBe($pageUrl);
+});
+
 it('passes through when absolute session lifetime has not elapsed', function () {
     Config::set('filament-google-workspace-auth.session_lifetime', 60);
 

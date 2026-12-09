@@ -22,7 +22,7 @@ class EnsureAccountIsAllowed
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->to(Filament::getLoginUrl());
+            return redirect()->guest(Filament::getLoginUrl());
         }
 
         return $next($request);

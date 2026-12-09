@@ -160,7 +160,21 @@ class GoogleAuthController
         $request->session()->put('filament-google.access_token', $accessToken);
         $request->session()->put('filament-google.access_token_expires_at', time() + $expiresIn);
 
-        return redirect()->intended(Filament::getUrl());
+        $panelUrl = (string) Filament::getUrl();
+        $intendedUrl = (string) $request->session()->pull('url.intended', $panelUrl);
+
+        return redirect()->to($this->isSameOrigin($intendedUrl, $panelUrl) ? $intendedUrl : $panelUrl);
+    }
+
+    private function isSameOrigin(string $url, string $reference): bool
+    {
+        if (preg_match('/[\\\\\x00-\x20\x7F]/', $url)) {
+            return false;
+        }
+
+        return parse_url($url, PHP_URL_SCHEME) === parse_url($reference, PHP_URL_SCHEME)
+            && parse_url($url, PHP_URL_HOST) === parse_url($reference, PHP_URL_HOST)
+            && parse_url($url, PHP_URL_PORT) === parse_url($reference, PHP_URL_PORT);
     }
 
     private function denyUnlessAllowedToSignIn(Model $user): void

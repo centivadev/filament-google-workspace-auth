@@ -269,3 +269,32 @@ it('blocks users not in the allowlist', function () {
 
     $response->assertStatus(403);
 });
+
+it('ignores an intended url outside the panel origin', function (string $intendedUrl) {
+    createFilamentUser(['email' => 'intended@example.com', 'google_sub' => 'sub-intended']);
+
+    $this->withSession(['url.intended' => $intendedUrl]);
+
+    attemptGoogleLogin($this, 'intended@example.com', 'sub-intended', 'nonce-intended')
+        ->assertRedirect(Filament::getPanel('admin')->getUrl());
+
+    expect(Auth::guard('filament')->check())->toBeTrue();
+})->with([
+    'another host' => 'https://evil.example/phish',
+    'another scheme' => 'https://localhost/admin',
+    'another port' => 'http://localhost:8443/admin',
+    'protocol-relative' => '//evil.example/phish',
+    'backslash' => 'http://evil.example\@localhost/admin',
+]);
+
+it('follows an intended url on the panel origin', function () {
+    createFilamentUser(['email' => 'intended@example.com', 'google_sub' => 'sub-intended']);
+    $intendedUrl = Filament::getPanel('admin')->getUrl() . '/users?page=2';
+
+    $this->withSession(['url.intended' => $intendedUrl]);
+
+    attemptGoogleLogin($this, 'intended@example.com', 'sub-intended', 'nonce-intended')
+        ->assertRedirect($intendedUrl);
+
+    expect(session()->has('url.intended'))->toBeFalse();
+});

@@ -20,7 +20,7 @@ class GoogleLogin extends SimplePage
     public function mount(): void
     {
         if (Filament::auth()->check()) {
-            redirect()->intended(Filament::getUrl());
+            redirect()->to(Filament::getUrl());
         }
     }
 

@@ -2,6 +2,17 @@
 
 All notable changes to `filament-google-workspace-auth` will be documented in this file.
 
+## Unreleased
+
+### Security
+
+- The OAuth callback only follows `url.intended` when its scheme, host and port match `Filament::getUrl()`; any other value, or one containing a backslash or a control character, sends the user to the panel. Before, the callback followed `url.intended` without checking it.
+- `GoogleLogin::mount()` redirects an already signed-in user to the panel instead of `url.intended`.
+
+### Changed
+
+- `CheckGoogleSessionLifetime` and `EnsureAccountIsAllowed` use `redirect()->guest()` after a forced sign-out, so the user comes back to the page they were on once signed in again.
+
 ## 2.0.1 - 2026-12-07
 
 A security release. Upgrading is drop-in for apps on Filament v4.11.5+ or v5.6.5+: no configuration
