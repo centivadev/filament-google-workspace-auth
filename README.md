@@ -183,7 +183,8 @@ and the profile fields untouched.
 The same rule is applied on every panel request by the `EnsureAccountIsAllowed` middleware, which
 the plugin registers as persistent so that it also runs on `livewire/update`. Banning or
 deactivating an account therefore logs it out on its next request: the session is invalidated and
-the user is redirected to the login page. The middleware reads the user from the configured `guard`,
+the user is redirected to the login page, which sends them back to the page they were on once signed
+in again. The middleware reads the user from the configured `guard`,
 which must be the panel's `authGuard`.
 
 If your model's `canAccessPanel()` also checks `isActive()` / `isBanned()`, Filament's
