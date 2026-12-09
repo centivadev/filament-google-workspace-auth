@@ -2,7 +2,10 @@
 
 All notable changes to `filament-google-workspace-auth` will be documented in this file.
 
-## Unreleased
+## 2.0.2 - 2026-12-08
+
+A security release. Upgrading is drop-in: no configuration changes are required and no public API
+was removed.
 
 ### Security
 
